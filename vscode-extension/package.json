@@ -1,0 +1,72 @@
+{
+  "name": "codepal-vscode-bridge",
+  "displayName": "CodePal Desktop Bridge",
+  "description": "Connects VS Code coding activity to the CodePal Desktop pet over local WebSocket (127.0.0.1:37421).",
+  "version": "1.0.0",
+  "publisher": "codepal",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codepal.reconnect",
+        "title": "CodePal: Reconnect to Desktop Pet"
+      },
+      {
+        "command": "codepal.toggle",
+        "title": "CodePal: Toggle Bridge On/Off"
+      },
+      {
+        "command": "codepal.celebrate",
+        "title": "CodePal: Celebrate!"
+      }
+    ],
+    "configuration": {
+      "title": "CodePal Desktop Bridge",
+      "properties": {
+        "codepal.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable sending editor activity events to CodePal Desktop."
+        },
+        "codepal.port": {
+          "type": "number",
+          "default": 37421,
+          "description": "Local WebSocket port where CodePal Desktop is listening (127.0.0.1)."
+        },
+        "codepal.idleTimeoutSeconds": {
+          "type": "number",
+          "default": 60,
+          "minimum": 10,
+          "maximum": 3600,
+          "description": "Seconds of VS Code inactivity before sending a sleep event."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --sourcemap --outfile=dist/extension.js",
+    "watch": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --sourcemap --watch --outfile=dist/extension.js",
+    "typecheck": "tsc --noEmit",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.85.0",
+    "@types/ws": "^8.5.13",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.2"
+  }
+}

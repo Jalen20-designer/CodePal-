@@ -1,0 +1,100 @@
+{
+  "name": "codepal-desktop",
+  "productName": "CodePal Desktop",
+  "version": "1.0.0",
+  "description": "A 2D pixel-art desktop pet that lives on your desktop and reacts to VS Code activity.",
+  "main": "dist/main/index.js",
+  "author": "CodePal",
+  "license": "MIT",
+  "scripts": {
+    "clean": "rm -rf dist release",
+    "build:main": "tsc -p tsconfig.json",
+    "build:preload": "esbuild src/preload/index.ts --bundle --platform=node --format=cjs --external:electron --sourcemap --outfile=dist/preload/index.js",
+    "build:renderer": "mkdir -p dist/renderer && esbuild src/renderer/main.ts --bundle --platform=browser --target=chrome124 --outfile=dist/renderer/bundle.js --sourcemap && cp src/renderer/index.html src/renderer/styles.css dist/renderer/",
+    "build": "npm run build:main && npm run build:preload && npm run build:renderer",
+    "watch:main": "tsc -p tsconfig.json --watch",
+    "watch:renderer": "esbuild src/renderer/main.ts --bundle --platform=browser --target=chrome124 --outfile=dist/renderer/bundle.js --sourcemap --watch",
+    "dev": "npm run build && electron .",
+    "dev:debug": "npm run build && CODEPAL_DEBUG=1 electron .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "pack": "npm run build && electron-builder --dir",
+    "dist:mac": "npm run build && electron-builder --mac dmg",
+    "dist:win": "npm run build && electron-builder --win nsis",
+    "dist:linux": "npm run build && electron-builder --linux AppImage"
+  },
+  "dependencies": {
+    "electron-store": "^8.2.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/ws": "^8.5.13",
+    "electron": "^32.2.0",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.3"
+  },
+  "build": {
+    "appId": "com.codepal.desktop",
+    "productName": "CodePal Desktop",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "dist/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "assets/trayTemplate*.png"
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "icon": "assets/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "LSUIElement": true,
+        "NSHighResolutionCapable": true
+      }
+    },
+    "dmg": {
+      "title": "CodePal Desktop",
+      "contents": [
+        {
+          "x": 140,
+          "y": 170
+        },
+        {
+          "x": 400,
+          "y": 170,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "category": "Utility",
+      "target": [
+        "AppImage"
+      ]
+    }
+  }
+}
